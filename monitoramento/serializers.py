@@ -13,6 +13,13 @@ class PacienteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paciente
         fields = "__all__"
+        extra_kwargs = {"profissional": {"required": False}}
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request and request.user.is_staff and not attrs.get("profissional") and not self.instance:
+            raise serializers.ValidationError({"profissional": "Obrigatório para administrador."})
+        return attrs
 
 
 class IndicadorMotorSerializer(serializers.ModelSerializer):

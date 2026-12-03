@@ -7,6 +7,9 @@ class Profissional(models.Model):
     registro = models.CharField("registro profissional", max_length=30, unique=True)
     especialidade = models.CharField(max_length=80)
 
+    class Meta:
+        ordering = ["id"]
+
     def __str__(self):
         return f"{self.usuario.get_full_name() or self.usuario.username} ({self.registro})"
 
@@ -17,7 +20,14 @@ class Paciente(models.Model):
     diagnostico = models.CharField(max_length=120, default="Doença de Parkinson")
     estagio_hy = models.PositiveSmallIntegerField("estágio Hoehn & Yahr", null=True, blank=True)
     profissional = models.ForeignKey(Profissional, on_delete=models.PROTECT, related_name="pacientes")
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="paciente", help_text="Login do paciente (perfil somente leitura).",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome"]
 
     def __str__(self):
         return self.nome
@@ -46,6 +56,9 @@ class IndicadorMotor(models.Model):
     avaliacao = models.ForeignKey(Avaliacao, on_delete=models.CASCADE, related_name="indicadores")
     tipo = models.CharField(max_length=20, choices=Tipo.choices)
     pontuacao = models.PositiveSmallIntegerField("pontuação (0-4)")
+
+    class Meta:
+        ordering = ["id"]
 
     def clean(self):
         from django.core.exceptions import ValidationError
