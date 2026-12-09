@@ -1,5 +1,7 @@
 from django.db.models import Q
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from .models import Avaliacao, IndicadorMotor, Paciente, Profissional
@@ -55,6 +57,18 @@ class PacienteViewSet(viewsets.ModelViewSet):
             return self.queryset.filter(profissional=prof)
         pac = paciente_de(user)
         return self.queryset.filter(pk=pac.pk) if pac else self.queryset.none()
+
+    @action(detail=True, methods=["get"])
+    def evolucao(self, request, pk=None):
+        """Série histórica das pontuações do paciente, agrupada por tipo de indicador."""
+        paciente = self.get_object()
+        indicadores = (IndicadorMotor.objects.filter(avaliacao__paciente=paciente)
+                       .select_related("avaliacao").order_by("avaliacao__data"))
+        serie = {}
+        for ind in indicadores:
+            serie.setdefault(ind.tipo, []).append(
+                {"data": ind.avaliacao.data, "pontuacao": ind.pontuacao})
+        return Response({"paciente": paciente.id, "nome": paciente.nome, "evolucao": serie})
 
     def perform_create(self, serializer):
         if eh_admin(self.request.user):

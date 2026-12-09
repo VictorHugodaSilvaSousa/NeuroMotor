@@ -48,3 +48,24 @@ class PermissoesTest(APITestCase):
         self.client.force_authenticate(self.u1)
         r = self.client.post("/api/v1/indicadores/", {"avaliacao": self.av1.id, "tipo": "tremor", "pontuacao": 9})
         self.assertEqual(r.status_code, 400)
+
+    def test_evolucao_e_filtros(self):
+        from .models import IndicadorMotor
+        av2 = Avaliacao.objects.create(paciente=self.pac1, data="2026-03-01")
+        IndicadorMotor.objects.create(avaliacao=self.av1, tipo="tremor", pontuacao=3)
+        IndicadorMotor.objects.create(avaliacao=av2, tipo="tremor", pontuacao=1)
+        self.client.force_authenticate(self.u1)
+        r = self.client.get(f"/api/v1/pacientes/{self.pac1.id}/evolucao/")
+        self.assertEqual([x["pontuacao"] for x in r.data["evolucao"]["tremor"]], [3, 1])
+        r = self.client.get("/api/v1/avaliacoes/?data__gte=2026-02-01")
+        self.assertEqual(len(r.data["results"]), 1)
+        r = self.client.get("/api/v1/indicadores/?tipo=rigidez")
+        self.assertEqual(len(r.data["results"]), 0)
+
+    def test_crud_paciente_pelo_profissional(self):
+        self.client.force_authenticate(self.u1)
+        r = self.client.post("/api/v1/pacientes/", {"nome": "C", "data_nascimento": "1960-05-05"})
+        self.assertEqual(r.status_code, 201)
+        pid = r.data["id"]
+        self.assertEqual(self.client.patch(f"/api/v1/pacientes/{pid}/", {"estagio_hy": 3}).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/v1/pacientes/{pid}/").data["estagio_hy"], 3)

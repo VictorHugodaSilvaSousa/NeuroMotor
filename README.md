@@ -32,6 +32,7 @@ Projeto Final de Programação para Web II (Python, Django e Django REST Framewo
 | Pacientes | `/pacientes/`, `/pacientes/{id}/` |
 | Avaliações | `/avaliacoes/?paciente=1&data__gte=2026-01-01` |
 | Indicadores | `/indicadores/?tipo=tremor` |
+| Evolução | `/pacientes/{id}/evolucao/` (série das pontuações por tipo) |
 
 Login da Browsable API: `/api-auth/login/`. Painel administrativo: `/admin/`.
 
@@ -48,7 +49,27 @@ python manage.py runserver
 
 Testes: `python manage.py test`
 
-## Implantação
+## Variáveis de ambiente
 
-Planejada para o Render (Web Service + PostgreSQL), com `SECRET_KEY`, `DEBUG`,
-`ALLOWED_HOSTS` e `DATABASE_URL` em variáveis de ambiente.
+| Variável | Uso | Padrão local |
+|---|---|---|
+| `SECRET_KEY` | Chave secreta do Django | chave de desenvolvimento |
+| `DEBUG` | `True`/`False` | `True` |
+| `ALLOWED_HOSTS` | Hosts separados por vírgula | `127.0.0.1,localhost` |
+| `CSRF_TRUSTED_ORIGINS` | Origens HTTPS confiáveis | vazio |
+| `DATABASE_URL` | Banco (PostgreSQL em produção) | SQLite local |
+| `DJANGO_SUPERUSER_USERNAME` / `_PASSWORD` / `_EMAIL` | Cria o administrador no deploy | não definido |
+
+## Implantação (Render)
+
+O arquivo `render.yaml` descreve o Web Service e o PostgreSQL.
+No Render: **New → Blueprint** → escolher este repositório. O build roda `build.sh`
+(instala dependências, `collectstatic`, `migrate`) e o serviço inicia com `gunicorn neuromotor.wsgi`.
+Defina as variáveis `DJANGO_SUPERUSER_*` no painel para criar o administrador.
+
+**URL pública:** _preencher após a implantação_
+
+## Autenticação
+
+Sessão (Browsable API, `/api-auth/login/`) e HTTP Basic (Postman: aba Authorization → Basic Auth).
+Sem autenticação, todos os endpoints respondem 403.
