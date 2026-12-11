@@ -67,7 +67,7 @@ No Render: **New → Blueprint** → escolher este repositório. O build roda `b
 (instala dependências, `collectstatic`, `migrate`) e o serviço inicia com `gunicorn neuromotor.wsgi`.
 Defina as variáveis `DJANGO_SUPERUSER_*` no painel para criar o administrador.
 
-**URL pública:** _preencher após a implantação_
+**URL pública:** https://neuromotor.onrender.com (API em https://neuromotor.onrender.com/api/v1/)
 
 ## Autenticação
 
